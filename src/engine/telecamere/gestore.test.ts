@@ -16,7 +16,7 @@ import http from 'node:http'
 import { describe, it } from 'node:test'
 
 import { progettoVuoto, type Telecamera } from '../dominio/progetto.js'
-import { GestoreTelecamere, fpsVisibile, orientamentoDi, risoluzioneRipresa } from './gestore.js'
+import { GestoreTelecamere, fpsVisibile, orientamentoDi, risoluzioneAdattiva } from './gestore.js'
 
 describe('fps in anteprima: mostra il misurato, decade a 0 sullo stallo', () => {
   it('mostra l fps pubblicato mentre i fotogrammi arrivano', () => {
@@ -153,45 +153,37 @@ describe('il preset di una Telecamera', () => {
 })
 
 /**
- * Regia fissa la geometria del telefono per due ragioni misurate: con
- * `streamRes: "auto"` il telefono la cambia a meta stream e un `-c:v copy` che
- * cambia dimensione blocca i lettori rigidi (ADR 0012); e una geometria che non
- * ha il rapporto dell'obiettivo fa impaginare l'immagine fra bande nere, che
- * sono banda di rete e pixel buttati (ADR 0014). Serve la forma `WxH`: le
- * etichette `low|medium|high` lasciano vivo l'adattamento.
+ * La risoluzione la sceglie l'Operatore, telefono per telefono, nell'app
+ * (ADR 0012, correzione del 31 ottobre 2026). Regia non manda mai
+ * `?resolution=`: ne a un telefono appena aggiunto, ne quando ne apre il
+ * flusso. Si limita a riconoscere un valore adattivo, per avvisare al REC che
+ * la ripresa potra spezzarsi in piu file.
  */
-describe('la geometria chiesta al telefono (ADR 0012 e 0014)', () => {
-  it('segue il verso del sensore, non quello che vuole l Operatore', () => {
-    // Un sensore coricato (90 o 270, cioe quasi tutti i telefoni) da
-    // un'immagine verticale: ci vuole un fotogramma verticale, o il telefono
-    // la impagina fra bande nere (misurato: 720x960 dentro 1280x960).
-    assert.equal(risoluzioneRipresa(90), '960x1280')
-    assert.equal(risoluzioneRipresa(270), '960x1280')
-    // Un sensore dritto darebbe un'immagine orizzontale.
-    assert.equal(risoluzioneRipresa(0), '1280x960')
-    assert.equal(risoluzioneRipresa(180), '1280x960')
-    // Finche il telefono non ha risposto si tira a indovinare il caso comune.
-    assert.equal(risoluzioneRipresa(null), '960x1280')
-    // Mai un'etichetta: `low|medium|high` lascerebbero vivo l'adattamento.
-    for (const o of [null, 0, 90, 180, 270]) {
-      assert.match(risoluzioneRipresa(o), /^\d+x\d+$/)
+describe('la risoluzione e dell Operatore, non di Regia', () => {
+  it('riconosce un valore adattivo: tutto cio che non e un WxH', () => {
+    // `auto` e `max` adattano per definizione; `low|medium|high` toccano solo
+    // il bersaglio di `auto` e lasciano vivo l'adattamento (StreamingService.kt).
+    for (const r of ['auto', 'max', 'low', 'medium', 'high']) {
+      assert.equal(risoluzioneAdattiva(r), true, r)
     }
+    for (const r of ['1280x720', '960x1280', '720x480']) {
+      assert.equal(risoluzioneAdattiva(r), false, r)
+    }
+    // Il telefono non l'ha detto: non si avvisa di cio che non si sa.
+    assert.equal(risoluzioneAdattiva(null), false)
   })
 
-  it('invia la geometria e lo scrive nel Diario', async () => {
+  it('il preset non manda la risoluzione', async () => {
     const finto = await telefonoFinto()
     const righe: string[] = []
     const g = gestore(righe)
     try {
-      await g.fissaRisoluzione(telecamera(finto.porta))
+      await g.preparaTelecamera(telecamera(finto.porta))
       assert.ok(
-        finto.chieste.some((c) => /^\/\?resolution=960x1280$/.test(c)),
-        `manca il comando della risoluzione: ${JSON.stringify(finto.chieste)}`,
+        !finto.chieste.some((c) => /resolution/.test(c)),
+        `Regia ha toccato la risoluzione: ${JSON.stringify(finto.chieste)}`,
       )
-      assert.ok(
-        righe.some((r) => /960x1280/.test(r)),
-        `il Diario non lo dice: ${JSON.stringify(righe)}`,
-      )
+      assert.ok(!righe.some((r) => /risoluzione|geometria/i.test(r)), `Diario: ${JSON.stringify(righe)}`)
     } finally {
       await g.chiudi()
       await finto.chiudi()
@@ -199,35 +191,29 @@ describe('la geometria chiesta al telefono (ADR 0012 e 0014)', () => {
   })
 
   /**
-   * Qui l'errore si propaga, al contrario della torcia del preset: e il
-   * registratore a decidere che si registra lo stesso (col taglio-segmento a
-   * fare da rete), e per deciderlo deve sapere che il comando e fallito.
+   * Era il momento che contava di piu quando Regia la imponeva: riaprire un
+   * progetto con un telefono lasciato su un'altra geometria. Ora quella
+   * geometria e la scelta dell'Operatore, e aprire il flusso non la tocca.
    */
-  /**
-   * La rotazione dichiarata dice come si vuole *vedere* il video, non come il
-   * telefono lo *produce*: girare una Telecamera non deve cambiare la
-   * geometria chiesta, o si tornerebbe alle bande nere.
-   */
-  it('non cambia geometria perche la Telecamera e dichiarata girata', async () => {
-    const finto = await telefonoFinto()
-    const g = gestore([])
+  it('aprire il flusso non manda la risoluzione, nemmeno a una Telecamera girata', async () => {
+    const finto = await telefonoCheManda([[chiave(SPS_1280x720), nal(1)]])
+    const progetto = progettoVuoto('C:/Video')
+    progetto.telecamere.push({ ...telecamera(finto.porta), rotazione: 90 })
+    const g = new GestoreTelecamere({
+      progetto: () => progetto,
+      suDiario: () => {},
+      suFotogramma: () => {},
+      password: () => null,
+    })
     try {
-      await g.fissaRisoluzione({ ...telecamera(finto.porta), rotazione: 90 })
+      g.avvia()
+      g.vuoleAnteprima(['t1'])
+      await finche(() => g.viva('t1')?.geometria === '1280x720')
+      assert.ok(finto.chieste.includes('/video/h264'), `il flusso non e partito: ${JSON.stringify(finto.chieste)}`)
       assert.ok(
-        finto.chieste.some((c) => /^\/\?resolution=960x1280$/.test(c)),
-        `geometria sbagliata: ${JSON.stringify(finto.chieste)}`,
+        !finto.chieste.some((c) => /resolution/.test(c)),
+        `Regia ha toccato la risoluzione: ${JSON.stringify(finto.chieste)}`,
       )
-    } finally {
-      await g.chiudi()
-      await finto.chiudi()
-    }
-  })
-
-  it('propaga l errore se il telefono rifiuta il comando', async () => {
-    const finto = await telefonoFinto(/resolution/)
-    const g = gestore([])
-    try {
-      await assert.rejects(() => g.fissaRisoluzione(telecamera(finto.porta)), /risposto 500/)
     } finally {
       await g.chiudi()
       await finto.chiudi()

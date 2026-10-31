@@ -676,26 +676,6 @@ export class MotoreRegia implements Motore {
                 ? ' La registrazione in corso tiene la rotazione di prima: vale dal prossimo file.'
                 : ''),
         )
-        // Al telefono si chiede la geometria girata come la Telecamera
-        // (ADR 0014): un'immagine coricata dentro un fotogramma dritto ci sta
-        // solo fra due bande nere, e quelle bande sono banda di rete e pixel
-        // buttati. Non si aspetta l'esito: il flusso riparte da solo con la
-        // geometria nuova, e se il telefono non risponde lo dice il Diario.
-        //
-        // Mentre si registra **non si tocca**: cambiare geometria fa ri-legare
-        // la camera al telefono, cioe chiude il flusso, e la ripresa in corso
-        // si spezzerebbe in due file. La riga di Diario qui sopra ha appena
-        // promesso il contrario; la geometria nuova la prende il REC dopo.
-        if (!this.registratore.stato().telecamere.includes(t.id)) {
-          this.telecamere
-            .fissaRisoluzione(t)
-            .catch((e: unknown) =>
-              this.diario(
-                'attenzione',
-                `Non sono riuscito a cambiare la geometria di "${t.nome}": ${(e as Error).message}`,
-              ),
-            )
-        }
         break
       }
       case 'telecamera.rimuovi': {

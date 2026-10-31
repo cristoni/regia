@@ -35,7 +35,7 @@ import type { Livello } from '../api/protocollo.js'
 import { trovaFfmpeg } from '../media/ffmpeg.js'
 import { CANALI_AUDIO, FREQUENZA_AUDIO, PompaAudio } from './pompa-audio.js'
 import { MuxTs } from './ts.js'
-import type { GestoreTelecamere } from '../telecamere/gestore.js'
+import { risoluzioneAdattiva, type GestoreTelecamere } from '../telecamere/gestore.js'
 
 export interface OpzioniRegistratore {
   readonly progetto: () => Progetto
@@ -145,18 +145,19 @@ export class Registratore {
 
     await fs.mkdir(p.registrazione.cartella, { recursive: true })
 
-    // ADR 0012: prima che i byte comincino a scorrere si fissa la risoluzione,
-    // perche con `streamRes: "auto"` il telefono cambia geometria a meta stream
-    // e un `-c:v copy` che cambia dimensione blocca i lettori rigidi. Se il
-    // comando fallisce si registra lo stesso: il taglio-segmento del MuxTs
-    // copre il cambio, e un file in piu batte nessun file.
-    try {
-      await this.opzioni.telecamere.fissaRisoluzione(t)
-    } catch (e) {
+    // La risoluzione e dell'Operatore, che la sceglie nell'app del telefono:
+    // Regia non la tocca (ADR 0012, correzione del 31 ottobre 2026). Ma con un
+    // valore adattivo il telefono cambia geometria a meta stream, e ogni cambio
+    // taglia la ripresa in un file nuovo (`MuxTs`): non e un guasto, e un file
+    // in piu, e chi ha lasciato `auto` sul telefono deve saperlo adesso e non
+    // scoprirlo a fine serata contando i file.
+    const risoluzione = this.opzioni.telecamere.viva(t.id)?.dettagli?.risoluzione ?? null
+    if (risoluzioneAdattiva(risoluzione)) {
       this.opzioni.suDiario(
         'attenzione',
-        `Non sono riuscito a fissare la risoluzione di "${t.nome}" (${(e as Error).message}): ` +
-          'registro comunque; se la geometria cambia a meta, il segmento si taglia da solo.',
+        `"${t.nome}" ha la risoluzione su "${risoluzione}": il telefono puo cambiare geometria ` +
+          'a meta ripresa, e ogni cambio apre un file nuovo. Per un file solo, sceglierne una ' +
+          'fissa (WxH) nell app del telefono.',
       )
     }
 
@@ -264,13 +265,14 @@ export class Registratore {
 
     // ⚠️ **ffmpeg parte al primo byte, non adesso.** Sembra un dettaglio e non
     // lo e: fra l'accensione del REC e i byte puo esserci un riavvio del
-    // flusso -- `fissaRisoluzione` qui sopra puo aver appena cambiato la
-    // geometria del telefono, e il telefono per cambiarla ri-lega la camera e
-    // chiude la connessione. Un ffmpeg gia partito riceveva quella chiusura
-    // come fine dell'ingresso («could not find codec parameters», «End of
-    // file»), moriva e **non lasciava nessun file**: misurato il 19 settembre
-    // 2026, due tentativi e zero registrazioni. Aspettando il primo byte,
-    // l'attesa e gratis e il ciclo di ripresa che gia esiste fa il resto.
+    // flusso -- un cambio di geometria (oggi lo fa solo l'Operatore, dall'app;
+    // fino all'ottobre 2026 lo faceva Regia proprio qui) fa ri-legare la
+    // camera al telefono, che chiude la connessione. Un ffmpeg gia partito
+    // riceveva quella chiusura come fine dell'ingresso («could not find codec
+    // parameters», «End of file»), moriva e **non lasciava nessun file**:
+    // misurato il 19 settembre 2026, due tentativi e zero registrazioni.
+    // Aspettando il primo byte, l'attesa e gratis e il ciclo di ripresa che
+    // gia esiste fa il resto.
     this.opzioni.suDiario('info', `REC acceso su "${t.nome}".`)
   }
 

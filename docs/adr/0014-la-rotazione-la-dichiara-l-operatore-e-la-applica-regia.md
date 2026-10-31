@@ -160,3 +160,19 @@ dritta. Il sensore è il dato giusto perché è l'unico che parla della **sorgen
   gli occhi, non data per buona.
 - La rotazione cambia la forma della cella nella griglia: due Telecamere girate di 90° in una
   griglia da quattro riempiono meno spazio. È il prezzo di vedere le stanze dritte.
+
+---
+
+## Correzione del 31 ottobre 2026: Regia non chiede più nessuna geometria
+
+La sezione «La geometria che si chiede al telefono segue il sensore» non descrive più il codice:
+Regia non manda più `?resolution=` in nessun momento, e la geometria la sceglie l'Operatore
+nell'app di ogni telefono. Il perché sta nella correzione in fondo
+all'[ADR 0012](0012-regia-fissa-la-risoluzione-durante-la-registrazione.md).
+
+La decisione di questo ADR — la rotazione la dichiara l'Operatore e la applica Regia,
+nell'anteprima e nella matrice del file, senza mandarla al telefono — non cambia, e ora è vera
+alla lettera: cambiare la rotazione non manda niente al telefono, nemmeno indirettamente. La
+tabella delle bande nere resta valida come guida per chi sceglie la risoluzione sul telefono, e
+ffmpeg continua a nascere al primo byte: un rebind del telefono può sempre capitare, ora per mano
+dell'Operatore invece che di Regia.

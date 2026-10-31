@@ -115,36 +115,23 @@ export interface OpzioniGestore {
 }
 
 /**
- * La geometria che Regia chiede al telefono (ADR 0014; sostituisce il valore
- * fisso dell'ADR 0012).
+ * Se la risoluzione scritta sul telefono lascia vivo l'adattamento.
  *
- * **Perche non basta un valore solo.** Il telefono non ritaglia mai: impagina
- * cio che l'obiettivo gli da dentro la geometria che gli si chiede, e riempie
- * il resto di nero. Misurato il 19 settembre 2026: con `1280x720` chiesto a un
- * telefono in piedi l'immagine utile era **405x720**; con `1280x960` era
- * **720x960**, con 280 px di nero per lato; con **`960x1280`** il fotogramma
- * usciva **pieno**. Il nero si paga due volte, in banda e sul disco, e chi
- * guarda lo legge come un'inquadratura tagliata.
+ * Regia **non sceglie la risoluzione**: la sceglie l'Operatore, telefono per
+ * telefono, nell'app (correzione del 31 ottobre 2026 all'ADR 0012). Ma la
+ * ragione per cui per un po' la sceglieva Regia resta vera: con un valore
+ * adattivo il telefono cambia geometria a meta stream, e ogni cambio taglia la
+ * ripresa in un file nuovo (il taglio-segmento di `MuxTs`). Qui si riconosce
+ * quel caso, per dirlo all'Operatore invece di correggerlo al posto suo.
  *
- * **Da cosa dipende.** Non dalla rotazione dichiarata -- quella dice come si
- * vuole *vedere* il video, non come il telefono lo *produce* -- ma dal verso
- * in cui il sensore e montato. `sensorOrientation` vale 90 o 270 su quasi
- * tutti i telefoni: il sensore e coricato rispetto al verso naturale dello
- * schermo, l'app raddrizza l'immagine, e cio che esce e **verticale**. Serve
- * quindi un fotogramma verticale per contenerla senza bande; poi, se la
- * Telecamera e montata di traverso, e la rotazione dell'ADR 0014 a raddrizzare
- * la veduta -- nell'anteprima e nel file, non qui.
- *
- * Senza quel dato (`null`, il telefono non ha ancora risposto) si chiede
- * comunque la geometria verticale: e il caso di quasi ogni telefono, e
- * sbagliarla costa solo bande nere fino al giro di `/info.json` dopo.
- *
- * Il valore resta **concreto** apposta, come chiede l'ADR 0012: un `WxH`
- * spegne l'adattamento, un'etichetta come `high` no.
+ * Adattivo e tutto cio che non e un `WxH` concreto: `auto` e `max` lo sono per
+ * definizione, e `low|medium|high` toccano solo il *bersaglio* di `auto`
+ * (letto in `StreamingService.kt`, fatti verificati). `null` -- il telefono
+ * non l'ha detto -- non e adattivo: non si avvisa di cio che non si sa.
  */
-export function risoluzioneRipresa(orientamentoSensore: number | null): string {
-  const coricato = orientamentoSensore === null || orientamentoSensore === 90 || orientamentoSensore === 270
-  return coricato ? '960x1280' : '1280x960'
+export function risoluzioneAdattiva(risoluzione: string | null): boolean {
+  if (risoluzione === null) return false
+  return !/^\d+x\d+$/.test(risoluzione)
 }
 
 /** Ogni quanto si chiede a ogni telefono come sta. */
@@ -229,13 +216,6 @@ export class GestoreTelecamere {
    * si vede al primo fotogramma chiave della sessione dopo, e va detto allora.
    */
   private readonly geometrie = new Map<string, Geometria>()
-  /**
-   * `sensorOrientation` dell'obiettivo attivo di ogni Telecamera, come l'ha
-   * detto `/info.json`. Da qui si decide che geometria chiedere al telefono
-   * (`risoluzioneRipresa`): e l'unico indizio che il telefono da sulla forma
-   * dell'immagine che produce.
-   */
-  private readonly sensori = new Map<string, number>()
   private readonly sessioni = new Map<string, Sessione>()
   private readonly ascoltatoriByte = new Map<string, Set<AscoltatoreByte>>()
   private anteprime = new Set<string>()
@@ -378,9 +358,6 @@ export class GestoreTelecamere {
     }
     for (const id of [...this.geometrie.keys()]) {
       if (!conosciute.has(id)) this.geometrie.delete(id)
-    }
-    for (const id of [...this.sensori.keys()]) {
-      if (!conosciute.has(id)) this.sensori.delete(id)
     }
   }
 
@@ -576,34 +553,19 @@ export class GestoreTelecamere {
    * spegnere a ogni giro di `/info.json` quella che nessun Lampo tiene accesa,
    * anche dopo una Regia morta a torcia accesa.
    *
-   * Zoom e rotazione non stanno nel preset perche non stanno nel dominio:
-   * `zTelecamera` non li ha, e Regia non li tocca mai. La risoluzione era
-   * nella stessa frase fino all'ADR 0012: ora Regia la tocca, ma solo a
-   * runtime e solo durante il REC (`fissaRisoluzione`), quindi nel preset
-   * continua a non stare. La rotazione Regia continua a non toccarla, ma
-   * dall'ADR 0013 la **legge**, dal video (`annotaGeometria`): e un'altra
-   * cosa. Il giorno in cui una di queste voci entra nel progetto, entra
-   * anche qui.
+   * Risoluzione, zoom e rotazione del telefono non stanno nel preset, e Regia
+   * non li manda mai: sono dell'Operatore, che li sceglie telefono per
+   * telefono nell'app. Per la risoluzione non e sempre stato cosi -- dall'ADR
+   * 0012 alla correzione del 31 ottobre 2026 Regia la imponeva -- e la ragione
+   * per cui ha smesso sta in fondo a quell'ADR. La rotazione *di Regia*
+   * (ADR 0014) e un'altra cosa: vive nel progetto e gira l'anteprima e il
+   * file, non il telefono.
    */
   async preparaTelecamera(t: Telecamera): Promise<void> {
     const a = this.accesso(t)
     // Lo streaming e la ragione per cui la Telecamera esiste: se non si accende
     // chi ha aggiunto il telefono deve saperlo, e l'errore esce di qui.
     await accendiStreaming(a)
-    try {
-      // La geometria entra nel preset con l'ADR 0014: ora Regia sa come quella
-      // Telecamera va inquadrata (la rotazione sta nel progetto), e un telefono
-      // lasciato su un'altra geometria darebbe un'anteprima impaginata fra
-      // bande nere fino al primo REC. Non fa fallire l'aggiunta: e il motivo
-      // per cui sta qui dentro e non sopra, accanto allo streaming.
-      await this.fissaRisoluzione(t)
-    } catch (e) {
-      this.opzioni.suDiario(
-        'attenzione',
-        `Non sono riuscito a fissare la geometria di "${t.nome}" (${(e as Error).message}): ` +
-          'l anteprima potrebbe avere bande nere.',
-      )
-    }
     try {
       await this.inFila(telefonoDi(t), () => comanda(a, { torch: 'off' }))
     } catch (e) {
@@ -617,48 +579,6 @@ export class GestoreTelecamere {
           'Se il telefono non ha il flash, e normale.',
       )
     }
-  }
-
-  /**
-   * Mette il telefono nella geometria che Regia si aspetta (ADR 0012 e 0014).
-   *
-   * Due ragioni, tutte e due misurate. Con `streamRes: "auto"` il telefono
-   * cambia geometria a meta stream, e una registrazione `-c:v copy` che cambia
-   * dimensione si blocca nei lettori rigidi (ADR 0012); e con una geometria
-   * che non ha il rapporto dell'obiettivo il telefono impagina l'immagine fra
-   * bande nere, buttando via banda e pixel (ADR 0014). Serve la forma `WxH`,
-   * non `low|medium|high`: le etichette toccano solo il *target* di `auto` e
-   * lasciano vivo l'adattamento (letto in `StreamingService.kt`).
-   *
-   * Si chiama in tre momenti: quando si aggiunge una Telecamera, quando
-   * l'Operatore ne dichiara la rotazione, e all'accensione del REC -- cioe
-   * ogni volta che Regia sa qualcosa di nuovo su come quella Telecamera va
-   * inquadrata. Se il telefono e gia come si vuole non si manda niente.
-   *
-   * Questa scelta vince su un `auto` impostato a mano sul telefono, e il
-   * Diario lo dice. Non si ripristina mai niente, coerente col preset: il
-   * telefono resta come Regia l'ha lasciato.
-   */
-  async fissaRisoluzione(t: Telecamera): Promise<void> {
-    const prima = this.viste.get(t.id)?.dettagli?.risoluzione
-    const voluta = risoluzioneRipresa(this.sensori.get(t.id) ?? null)
-    if (prima === voluta) return
-    await comanda(this.accesso(t), { resolution: voluta })
-    // Cio che si e appena chiesto si segna subito, senza aspettare il giro di
-    // `/info.json` che arriva ogni tre secondi: chi chiama due volte di fila --
-    // l'Operatore che gira la Telecamera e poi preme REC -- non deve far
-    // ri-legare la camera al telefono due volte per la stessa geometria.
-    const vista = this.viste.get(t.id)
-    if (vista?.dettagli) {
-      this.viste.set(t.id, { ...vista, dettagli: { ...vista.dettagli, risoluzione: voluta } })
-    }
-    this.opzioni.suDiario(
-      'info',
-      prima === 'auto'
-        ? `Risoluzione di "${t.nome}" fissata a ${voluta}: una ripresa vuole una geometria ` +
-            'stabile, e vince su "auto".'
-        : `Risoluzione di "${t.nome}" fissata a ${voluta}.`,
-    )
   }
 
   // ------------------------------------------------------------- interni
@@ -826,10 +746,6 @@ export class GestoreTelecamere {
     try {
       const info = await leggiInfo(this.accesso(t))
       if (info.torcia) this.rispegni(t, chiestoIl)
-      // Il verso del sensore decide che geometria chiedere al telefono
-      // (`risoluzioneRipresa`): si tiene da parte a ogni giro, perche cambia
-      // quando si cambia obiettivo.
-      if (info.orientamentoSensore !== null) this.sensori.set(t.id, info.orientamentoSensore)
       const sessione = this.sessioni.get(t.id)
       this.viste.set(t.id, {
         raggiungibile: true,
@@ -901,19 +817,6 @@ export class GestoreTelecamere {
   private async collega(t: Telecamera, sessione: Sessione): Promise<void> {
     if (this.sessioni.get(t.id) !== sessione) return
     const a = this.accesso(t)
-    // La geometria si mette a posto **prima** di aprire il flusso, non dopo:
-    // cambiarla fa ri-legare la camera al telefono, e un flusso appena aperto
-    // cadrebbe subito. Qui si intercetta il caso che sfuggiva a tutti gli
-    // altri -- riaprire un progetto con un telefono lasciato su un'altra
-    // geometria -- e l'anteprima sarebbe rimasta impaginata fra bande nere
-    // fino al primo REC. Se e gia giusta non si manda niente (ADR 0014).
-    try {
-      await this.fissaRisoluzione(t)
-    } catch {
-      // Un telefono che non risponde qui non risponde nemmeno al flusso: se ne
-      // occupa il ramo sotto, che sa anche riprovare.
-    }
-    if (this.sessioni.get(t.id) !== sessione) return
     try {
       // Lo streaming e persistente fra i riavvii, ma "persistente" vuol dire
       // "come l'ha lasciato l'ultima volta", e l'ultima volta puo essere stata
@@ -987,9 +890,9 @@ export class GestoreTelecamere {
    * la geometria cambia da sola a ogni rebind (1024x576 -> 720x480, ADR 0012)
    * senza che nessuno abbia toccato il telefono, e scriverlo nel Diario ogni
    * volta sarebbe rumore; un cambio di verso, invece, e quasi sempre una mano
-   * -- un telefono girato, caduto o rimontato -- ed e cio che l'Operatore
-   * vuole sapere. Un giro di 180 gradi non scambia gli assi, e da qui non si
-   * vede.
+   * -- un telefono girato, caduto o rimontato, o una risoluzione cambiata
+   * nell'app da orizzontale a verticale -- ed e cio che l'Operatore vuole
+   * sapere. Un giro di 180 gradi non scambia gli assi, e da qui non si vede.
    */
   private annotaGeometria(id: string, unita: Uint8Array): void {
     const geometria = geometriaDi(unita)
@@ -998,12 +901,7 @@ export class GestoreTelecamere {
     if (prima?.geometria === geometria) return
     const orientamento = orientamentoDi(geometria)
     let cambiatoIl = prima?.cambiatoIl ?? null
-    // Se il fotogramma e diventato quello che Regia stessa ha appena chiesto
-    // (ADR 0014), non c'e niente da segnalare: girare una Telecamera cambia la
-    // geometria per definizione, e avvisarne l'Operatore sarebbe Regia che si
-    // spaventa di se stessa.
-    const chiesta = risoluzioneRipresa(this.sensori.get(id) ?? null)
-    if (geometria !== chiesta && prima?.orientamento && orientamento && prima.orientamento !== orientamento) {
+    if (prima?.orientamento && orientamento && prima.orientamento !== orientamento) {
       cambiatoIl = new Date().toISOString()
       // Il nome si rilegge adesso: la sessione puo essere piu vecchia di una
       // rinomina, e il Diario deve dire il nome che l'Operatore vede.

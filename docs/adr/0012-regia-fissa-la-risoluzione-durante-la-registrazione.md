@@ -110,3 +110,40 @@ l'[ADR 0014](0014-la-rotazione-la-dichiara-l-operatore-e-la-applica-regia.md).
 Resta vero, e più importante di prima, che cambiare geometria **chiude il flusso** per un istante:
 per questo Regia non la tocca mentre quella Telecamera registra, e per questo ffmpeg ora nasce al
 primo byte invece che all'accensione del REC (ADR 0014).
+
+---
+
+## Correzione del 31 ottobre 2026: la risoluzione torna dell'Operatore
+
+Su richiesta di chi usa Regia, Regia **smette di toccare la risoluzione**, in tutti e quattro i
+momenti in cui la mandava: aggiunta di una Telecamera, apertura del flusso, rotazione dichiarata,
+accensione del REC. `fissaRisoluzione()` e `risoluzioneRipresa()` non esistono più, e nessun
+percorso del motore manda `?resolution=` al telefono. La risoluzione la sceglie l'Operatore,
+**telefono per telefono, nell'app** — che è proprio la «scelta per Telecamera» che questo ADR
+diceva non richiesta da nessuno: ora qualcuno la chiede, e la chiede sul telefono e non in Regia.
+
+Il motivo è che una geometria calcolata per tutti non va bene per tutti: telefoni diversi hanno
+obiettivi diversi, native diverse e stanze diverse da inquadrare, e chi li monta vuole decidere —
+per esempio una risoluzione più bassa su un telefono vecchio o in una stanza dove la rete è
+debole. Una Regia che riscriveva la preferenza a ogni apertura del flusso rendeva quella scelta
+impossibile: l'Operatore la cambiava nell'app, e al giro dopo Regia la rimetteva com'era.
+
+**Che cosa resta vero, e cosa costa.** I fatti misurati non cambiano: con un valore adattivo
+(`auto`, `max`, o un'etichetta `low|medium|high`) il telefono cambia geometria a metà stream; con
+una geometria che non ha il rapporto dell'obiettivo l'immagine esce fra bande nere. Le due difese
+che non toccano il telefono restano:
+
+- il **taglio-segmento** di `MuxTs`, che a ogni cambio di geometria chiude il file e ne apre uno
+  nuovo. Con una risoluzione adattiva torna a essere la regola invece dell'eccezione — cioè una
+  ripresa in più file, nessuno dei quali bloccato nei lettori rigidi;
+- **ffmpeg che nasce al primo byte** (ADR 0014), che assorbe il rebind che il telefono fa quando
+  l'Operatore cambia risoluzione dall'app mentre Regia sta guardando o registrando.
+
+E se ne aggiunge una terza, che informa invece di correggere: all'accensione del REC, se il
+telefono dice una risoluzione adattiva, il Diario lo scrive (`risoluzioneAdattiva()` in
+`gestore.ts`) e suggerisce di sceglierne una fissa nell'app. Le bande nere, invece, non le vede
+nessuno da dentro Regia (ADR 0013): le evita chi sceglie, sul telefono, una geometria col rapporto
+dell'obiettivo — su quello della casa `960x1280` o `720x960` (fatti verificati).
+
+La risoluzione **resta fuori dal dominio**, come voleva questo ADR: niente campo su
+`zTelecamera`, niente `VERSIONE_PROGETTO` da alzare. Sta sul telefono, dove l'Operatore la cambia.
