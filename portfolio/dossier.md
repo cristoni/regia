@@ -510,36 +510,34 @@ fonte: "electron-builder.yml; docs/fatti-verificati.md, sezioni «Il primo pacch
 
 ```dispositivo
 nome: "Telefoni Android come Altoparlanti"
-ruolo: "Con Snapdroid, collegati via jack a una cassa amplificata: riproducono il Flusso della loro Zona. Appartengono a una sola Zona; un telefono può essere insieme Altoparlante e Telecamera."
-quantita: "Da 1 a più per stanza; il documento prevede 3–8 stanze, Regia ammette fino a 12 Zone"
+ruolo: "Con Snapdroid, collegati via jack a una cassa amplificata: riproducono il Flusso della loro Zona. Appartengono a una sola Zona; un telefono può essere insieme Altoparlante e Telecamera. Uno o più per stanza: il documento prevede 3–8 stanze, Regia ammette fino a 12 Zone."
 fonte: "CONTEXT.md (Altoparlante, Telefono); project.md §2.1, §3.1"
 ```
 
 ```dispositivo
 nome: "Telefoni Android come Telecamere"
-ruolo: "Con android-ip-camera: H.264 Annex-B su `/video/h264` (un IDR al secondo, nessun B-frame), audio mono 44,1 kHz su `/audio`, stato su `/info.json`, torcia per Identifica e per i Lampi."
-quantita: "Fino a 6 per i criteri di accettazione; nelle prove, uno o due"
+ruolo: "Con android-ip-camera: H.264 Annex-B su `/video/h264` (un IDR al secondo, nessun B-frame), audio mono 44,1 kHz su `/audio`, stato su `/info.json`, torcia per Identifica e per i Lampi. Fino a 6 per i criteri di accettazione; nelle prove, uno o due."
 fonte: "docs/fatti-verificati.md, sezione «android-ip-camera»; project.md §8"
 ```
 
 ```dispositivo
 nome: "Pixel 10"
 ruolo: "Il telefono di sviluppo: ha suonato il primo Flusso di Regia e ha fatto da Telecamera nella prima serata con un telefono vero (9 settembre 2026). Espone cinque obiettivi, identificati da coppie come 0:2."
-quantita: "1"
+quantita: 1
 fonte: "docs/fatti-verificati.md, sezioni «Misurato su un Pixel 10 vero» e «Le misure che restano al telefono vero»"
 ```
 
 ```dispositivo
 nome: "PC di regia"
 ruolo: "Esegue Regia e, nella Sede, snapserver. Sviluppo su un PC Windows con WSL2; le prove di settembre sulla macchina del committente, una Ubuntu 26.04 con sessione GNOME."
-quantita: "1"
+quantita: 1
 fonte: "docs/fatti-verificati.md, sezione «Su una Ubuntu vera, 18 settembre 2026»"
 ```
 
 ```dispositivo
 nome: "Router Wi-Fi dedicato"
 ruolo: "Rete locale dell'evento, con il PC collegato via cavo. Nella prova del 18 settembre usava la stessa sottorete del Wi-Fi di casa, e il kernel sceglieva una rotta sola per entrambe."
-quantita: "1"
+quantita: 1
 fonte: "docs/fatti-verificati.md, sezione «I Suoni che non trovano ffmpeg sul PC Linux»"
 ```
 
@@ -991,7 +989,7 @@ fonte: "CLAUDE.md, sezione Architettura; src/ui/nucleo/dom.ts"
 
 ```misura
 metrica: "Flusso perso con il thread principale bloccato"
-valore: "0"
+valore: 0
 unita: "ms"
 evidenza: misurato
 metodo: "Thread principale bloccato per 28,4 s su 40, con blocchi singoli fino a 119 ms, quattro Flussi attivi verso uno snapserver vero; rifatta dopo le modifiche allo Scrittore (28,1 s bloccati, 0 ms, 0 cadute)."
@@ -1004,7 +1002,7 @@ fonte: "docs/fatti-verificati.md, sezioni «Il percorso audio» e «Identifica, 
 
 ```misura
 metrica: "Sincronia fra Altoparlanti finti (scarto massimo)"
-valore: "14"
+valore: 14
 unita: "µs"
 evidenza: misurato
 metodo: "Quattro snapclient Linux nella stessa distro dello snapserver, diff to server riportato dai client: fra 7 e 14 µs."
@@ -1016,7 +1014,7 @@ fonte: "docs/fatti-verificati.md, sezione «Il banco di prova»"
 
 ```misura
 metrica: "Scarto d'orologio del snapclient.exe per Windows contro uno snapserver Linux"
-valore: "-1.78885e+12"
+valore: -1.78885e+12
 unita: "ms"
 evidenza: misurato
 metodo: "diff to server riportato dal client: circa meno 56 anni, l'ordine di grandezza dell'epoch Unix. Lo stesso client compilato per Linux riporta 0,008 ms."
@@ -1027,7 +1025,7 @@ fonte: "docs/fatti-verificati.md, sezione «Il banco di prova»; docs/adr/0008"
 
 ```misura
 metrica: "Anticipo dello scrittore sull'orologio, scrittura continua"
-valore: "200"
+valore: 200
 unita: "ms"
 evidenza: misurato
 metodo: "Quattordici secondi di scrittura continua su quattro sorgenti: 711 blocchi e 2.450 KB per sorgente, scarto sempre positivo, zero buchi e zero cadute."
@@ -1040,7 +1038,7 @@ fonte: "docs/fatti-verificati.md, sezione «Il percorso audio, misurato da capo 
 
 ```misura
 metrica: "Finestra TCP raggiunta scrivendo «finché arriva contropressione»"
-valore: "600"
+valore: 600
 unita: "KB"
 evidenza: misurato
 metodo: "Scrittura guidata dall'evento drain invece che dall'orologio: circa 3,4 s di audio in volo, senza un errore da nessuna parte."
@@ -1051,7 +1049,7 @@ fonte: "docs/fatti-verificati.md, sezione «Snapserver 0.35: la sorgente TCP sot
 
 ```misura
 metrica: "Orologio monotono della distro WSL rispetto a Windows"
-valore: "0.96487"
+valore: 0.96487
 unita: "rapporto"
 evidenza: misurato
 metodo: "38,780 s di /proc/uptime contro 40,192 s misurati sul PC; clocksource tsc grezzo, con hyperv_clocksource_tsc_page disponibile e non selezionato."
@@ -1062,7 +1060,7 @@ fonte: "docs/fatti-verificati.md, sezione «L'orologio della distro detta il rit
 
 ```misura
 metrica: "Ritmo di lettura di snapserver sulla sorgente TCP"
-valore: "169797"
+valore: 169797
 unita: "B/s"
 evidenza: misurato
 metodo: "Contro i 176.400 B/s nominali di 44100:16:2 (96,26%): snapserver scandisce le letture sul proprio orologio. Ne seguono 128 KB (circa 730 ms) fermi in coda e buchi di circa 25 ms al secondo."
@@ -1073,7 +1071,7 @@ fonte: "docs/fatti-verificati.md, sezione «L'orologio della distro detta il rit
 
 ```misura
 metrica: "Discontinuità nella forma d'onda in uscita da un client"
-valore: "43"
+valore: 43
 unita: "al secondo"
 evidenza: misurato
 metodo: "Ventuno secondi catturati dal player di uno snapclient nel gruppo della Zona, tono di 440 Hz analizzato campione per campione: 917 salti da 0,45 o 0,91 ms, -457 ms su 21 s (-2,2% di forma d'onda). Intonazione e livello restavano esatti: l'RMS secondo per secondo non lo avrebbe mostrato."
@@ -1085,7 +1083,7 @@ fonte: "docs/fatti-verificati.md, sezione «L'orologio della distro detta il rit
 
 ```misura
 metrica: "Latenza effettiva pulsante→suono con l'orologio della distro"
-valore: "2.9"
+valore: 2.9
 unita: "s"
 evidenza: misurato
 metodo: "Buffer più anticipo più i 730 ms di coda permanente, contro i 2,2 s dichiarati da latenzaAttesaMs()."
@@ -1096,7 +1094,7 @@ fonte: "docs/fatti-verificati.md, sezione «L'orologio della distro detta il rit
 
 ```misura
 metrica: "Ritardo del Flusso su un orologio solo (Sede locale Linux)"
-valore: "0"
+valore: 0
 unita: "ms/s"
 evidenza: misurato
 metodo: "ritardoMsAlSecondo minimo e massimo su 40 s, due Zone; scarto fermo fra 199 e 219 ms. Conferma a metà la previsione: la forma d'onda in uscita non è stata guardata."
@@ -1108,7 +1106,7 @@ fonte: "docs/fatti-verificati.md, sezione «Il percorso audio intero su questa m
 
 ```misura
 metrica: "Anteprima di una Telecamera vera"
-valore: "20"
+valore: 20
 unita: "fps"
 evidenza: misurato
 metodo: "Pixel 10, /video/h264 sdoppiato dal motore e decodificato con WebCodecs nella pagina; stabile, senza artefatti."
@@ -1119,7 +1117,7 @@ fonte: "docs/fatti-verificati.md, sezione «Il percorso verso la distro»"
 
 ```misura
 metrica: "Intervallo fra fotogrammi chiave del telefono"
-valore: "1"
+valore: 1
 unita: "s"
 evidenza: misurato
 metodo: "Una I ogni 20 fotogrammi a 20 fps; su circa 11 s a 720x480, 11 fotogrammi I e 209 P, nessun B-frame."
@@ -1130,7 +1128,7 @@ fonte: "docs/fatti-verificati.md, sezione «Misurato su un Pixel 10 vero»"
 
 ```misura
 metrica: "Peso di /video/snapshot con streamRes a 720x480"
-valore: "1.9"
+valore: 1.9
 unita: "MB"
 evidenza: misurato
 metodo: "Lo scatto esce 4000x3000 anche con snapshotRes impostato su stream: inutilizzabile come anteprima."
@@ -1141,7 +1139,7 @@ fonte: "docs/fatti-verificati.md, sezione «Misurato su un Pixel 10 vero»"
 
 ```misura
 metrica: "Scarto fra traccia video e audio in una registrazione"
-valore: "77"
+valore: 77
 unita: "ms"
 evidenza: surrogato
 metodo: "24,81 s di video e 24,88 s di audio con la pompa che parte al primo byte di video; partendo all'avvio di ffmpeg lo scarto era 5 s. Sorgente sintetica, telefono non in rete."
@@ -1152,7 +1150,7 @@ fonte: "docs/fatti-verificati.md, sezione «L'audio nelle registrazioni»"
 
 ```misura
 metrica: "Mediana dell'intervallo fra fotogrammi registrati con i PTS di Regia (la più alta dei tre segmenti)"
-valore: "46"
+valore: 46
 unita: "ms"
 evidenza: surrogato
 metodo: "90 s a segmenti da 30 s: 3 segmenti da circa 900 fotogrammi, audio in ogni segmento, zero avvisi; il percorso precedente dava 327 ms di mediana e una raffica finale di 2.340 fotogrammi. H.264 e audio sintetici."
@@ -1164,7 +1162,7 @@ fonte: "docs/fatti-verificati.md, sezione «La linea temporale del video registr
 
 ```misura
 metrica: "Silenzio in testa alle registrazioni dopo la cura (prima: 5,2 s)"
-valore: "0"
+valore: 0
 unita: "s"
 evidenza: misurato
 metodo: "ffmpeg sondava l'MPEG-TS per circa 5 s prima di aprire l'ingresso audio; con -analyzeduration 200000 e -probesize 100000 il collegamento scende a circa 516 ms, dentro i 500 ms di coda, e il silenzio inventato va a 0,00 s (tracce 13,94 s video e 13,83 s audio)."
@@ -1175,7 +1173,7 @@ fonte: "docs/fatti-verificati.md, sezione «Registrazioni difettose dalla prova 
 
 ```misura
 metrica: "Silenzio inventato nell'audio in doppia registrazione"
-valore: "1.42"
+valore: 1.42
 unita: "s su 60 s"
 evidenza: misurato
 metodo: "Due Telecamere registrate insieme, geometria fissata: l'audio di un telefono esce con buchi sparsi, l'altro 0 s; la consegna di rete era nominale. Causa probabile la contesa sul thread principale; cura non ancora scelta."
@@ -1186,7 +1184,7 @@ fonte: "docs/fatti-verificati.md, sezione «Registrazioni difettose dalla prova 
 
 ```misura
 metrica: "Tempo per rifiutare un server audio estraneo"
-valore: "1.8"
+valore: 1.8
 unita: "s"
 evidenza: misurato
 metodo: "Avvio con snapserver.service di sistema attivo: Regia spegne il proprio snapserver, nomina il servizio e passa a caduto."
@@ -1197,7 +1195,7 @@ fonte: "docs/fatti-verificati.md, sezione «Su una Ubuntu vera»"
 
 ```misura
 metrica: "Accensione del server audio sulla Sede locale"
-valore: "1.5"
+valore: 1.5
 unita: "s"
 evidenza: misurato
 metodo: "Da server.avvia ad acceso con tre Flussi; i client compaiono con l'indirizzo vero e passano a scollegati entro un secondo dalla loro morte."
@@ -1208,7 +1206,7 @@ fonte: "docs/fatti-verificati.md, sezione «Il percorso audio intero su questa m
 
 ```misura
 metrica: "Durata di un Altoparlante «collegato» dopo che la rete è sparita"
-valore: "9"
+valore: 9
 unita: "minuti"
 evidenza: misurato
 metodo: "Cavo verso il router staccato: snapserver se ne accorge solo quando il TCP rinuncia alle ritrasmissioni (tcp_retries2 = 15). Osservati Send-Q 62.604, 64.644 byte ritrasmessi e ultimo dato ricevuto circa 9 minuti prima, con lo stato ancora collegato."
@@ -1219,7 +1217,7 @@ fonte: "docs/fatti-verificati.md, sezione «I Suoni che non trovano ffmpeg sul P
 
 ```misura
 metrica: "Larghezza utile in un fotogramma 1280×720 con telefono in piedi"
-valore: "405"
+valore: 405
 unita: "px su 1280"
 evidenza: misurato
 metodo: "Fotogrammi chiave decodificati, colonne non nere contate: 437 e 438 px di nero ai lati. Con 960x1280 o 720x960 il fotogramma è pieno."
@@ -1230,7 +1228,7 @@ fonte: "docs/fatti-verificati.md, sezione «Le bande nere del telefono»"
 
 ```misura
 metrica: "Overhead dell'audio nelle registrazioni"
-valore: "5"
+valore: 5
 unita: "kB/s"
 evidenza: misurato
 metodo: "Stesso girato con e senza audio: 395 kB contro 271 kB; video sempre -c:v copy, audio AAC a 96 kbit/s."
@@ -1241,7 +1239,7 @@ fonte: "docs/fatti-verificati.md, sezione «L'audio nelle registrazioni»"
 
 ```misura
 metrica: "Dimensione del portabile Windows"
-valore: "111"
+valore: 111
 unita: "MB"
 evidenza: misurato
 metodo: "Portabile e installer NSIS Windows 111 MB ciascuno; su Linux AppImage 162 MB e tar.gz 154 MB. ffmpeg da solo pesa 133–143 MB."
@@ -1520,7 +1518,7 @@ fonte: "git log (1f41ea0)"
 ```tempo
 testo: "Il grosso del lavoro sta in 19 giorni, dall'8 al 26 settembre 2026 (31 commit, 11 il primo giorno), più una correzione il 31 ottobre. Stima dalla storia dei commit, non dichiarata."
 quantita:
-  valore: "3"
+  valore: 3
   unita: "settimane"
 fonte: "git log"
 evidenza: stimato
