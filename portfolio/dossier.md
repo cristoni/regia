@@ -6,14 +6,14 @@ alias: ["regia", "it.regia.app"]
 repository: "cristoni/regia"
 codice: "aperto"
 licenza: "MIT"
-stato: "in arrivo"
+stato: "online"
 tipo: "SoftwareApplication"
 categoria: "MultimediaApplication"
 piattaforme: ["Windows", "Linux"]
 lingue: ["it"]
 inizio: "2026-09-08"
 aggiornato: "2026-10-31"
-ruolo: "Autore di 32 dei 34 commit (analisi, ADR, motore, interfaccia, collaudo sul campo), lavorando con agenti IA"
+ruolo: "Raccolta dei requisiti e direzione tecnica; il codice è scritto interamente da agenti IA"
 committente:
   descrizione: "L'organizzazione di un evento di Halloween: una casa degli orrori con più stanze"
   citabile: false
@@ -1531,10 +1531,12 @@ testo: |
   comandi; CONTEXT.md è il glossario del dominio; docs/agents/ dice dove stanno le issue (markdown
   in .scratch/, fuori da git) e quali documenti valgono. La revisione architetturale del 10
   settembre è stata condotta con agenti e poi sottoposta a un confronto incrociato Claude ↔ Codex.
-  Due commit portano Claude come autore (la correzione della risoluzione del 31 ottobre e la
-  skill di questo dossier). Quanta parte del codice sia scritta dall'IA non risulta dal
-  repository.
-fonte: "CLAUDE.md; docs/agents/; docs/architecture-reviews/2026-09-10-revisione-architetturale.md; git log"
+  Il proprietario ha raccolto i requisiti e diretto il lavoro tecnico (le prove sul campo, le
+  misure da fare, le decisioni) e non ha scritto codice: il codice è degli agenti. Nella storia
+  git 32 commit su 34 portano il nome del proprietario e due portano Claude come autore.
+quota: "Tutto il codice: 0 righe scritte dal proprietario"
+fonte: ["proprietario (6 dicembre 2026)", "CLAUDE.md", "docs/agents/", "docs/architecture-reviews/2026-09-10-revisione-architetturale.md", "git log"]
+evidenza: dichiarato
 ```
 
 ```lezione
@@ -1591,6 +1593,18 @@ fonte: "docs/adr/0011, Conseguenze"
 ```limite
 testo: "Il pacchetto Linux non ha un'icona propria (usa quella di Electron); il tar.gz non parte senza il chrome-sandbox con SUID, e l'AppImage non è stato visto aprirsi su un desktop vero."
 fonte: "docs/fatti-verificati.md, punto 10 di «Da misurare su una macchina Linux vera»"
+```
+
+```limite
+testo: "All'evento la qualità del segnale video non è stata uniforme fra le Zone della location: la copertura Wi-Fi decide quanto bene arriva ogni Telecamera."
+fonte: "proprietario (6 dicembre 2026)"
+evidenza: dichiarato
+```
+
+```limite
+testo: "Al buio il video dei telefoni è di qualità scarsa: Regia non elabora l'immagine (il video si copia senza ricodifica) e dipende da sensore, esposizione e luce della stanza."
+fonte: ["proprietario (6 dicembre 2026)", "docs/adr/0009-si-registra-sul-pc-sdoppiando-il-flusso.md"]
+evidenza: dichiarato
 ```
 
 ```rischio
@@ -1749,34 +1763,14 @@ testo: "Il nome della rete Wi-Fi di casa, il nome utente di sistema e gli indiri
 motivo: "Dati della rete e della macchina del committente, non necessari al racconto."
 ```
 
+```domanda
+testo: "In che giorno si è svolto l'evento di Halloween con Regia? E per la pagina Regia è «online» (in uso) o «archiviata» (evento concluso, sviluppo fermo)?"
+contesto: "La data serve per la tappa dell'evento, per la prova sul campo e per `pubblicato`, che oggi mancano. Lo stato è stato messo a «online» perché Regia è stata usata, ma il repository non dice se lo sviluppo continua."
+```
+
 ```non-pubblicare
 testo: "Il nome del committente e dell'evento."
 motivo: "Il proprietario ha detto che il committente non è citabile."
-```
-
-```domanda
-testo: "Regia è stata usata all'evento di Halloween 2026? Com'è andata la serata (quante Zone, quanti telefoni, problemi)?"
-contesto: "Lo stato è «in arrivo» perché il repository non registra l'evento; il commit del 31 ottobre parla di «chi usa Regia». Se è stata usata, lo stato e una tappa vanno aggiornati, e una prova-utenti diventa possibile."
-```
-
-```domanda
-testo: "Qual è stato il tuo ruolo preciso e quanta parte del codice è stata scritta con agenti IA (Claude Code, Codex)?"
-contesto: "La storia dei commit mostra un solo autore umano e due commit di Claude, ma non dice come è stato scritto il resto; servirebbe per il blocco sviluppo-ia e per il campo ruolo."
-```
-
-```domanda
-testo: "Il commit 3a126be «fix per ubuntu» porta la data 27 luglio 2026 ma sta dopo il 13 settembre nella storia: la data è sbagliata?"
-contesto: "L'inizio del progetto è preso dal primo commit (8 settembre 2026); quella data fuori posto non è stata usata."
-```
-
-```domanda
-testo: "Hai foto o video della casa con i telefoni montati, o una registrazione vera di una Telecamera, che si possano pubblicare?"
-contesto: "La copertina è uno screenshot con Telecamere finte e video sintetico; un'immagine vera del progetto in uso sarebbe più forte."
-```
-
-```domanda
-testo: "C'è un costo da dichiarare (telefoni, router dedicato, casse) o un compenso legato al committente da tenere riservato?"
-contesto: "Il catalogo ha un tipo costo; nel repository non c'è nessun dato."
 ```
 
 ## Approfondimenti {#approfondimenti}
@@ -1872,4 +1866,21 @@ testo: |
   configurazione generata con riavvio, l'assenza di finestre bloccanti in Produzione e il Flusso
   che non si ferma mai.
 fonte: "CONTEXT.md; CLAUDE.md, Convenzioni"
+```
+
+```approfondimento
+titolo: "Regia all'evento di Halloween"
+testo: |
+  Regia è stata usata all'evento di Halloween per cui è nata, con **6 telefoni in 5 Zone**.
+  Secondo il proprietario i problemi della serata sono stati due, tutti e due sul video: la
+  qualità del segnale attraverso le varie zone della location, e la qualità del video al buio.
+  Nessuno dei due riguarda l'audio, cioè la parte di Regia che ha richiesto più lavoro (il Flusso
+  continuo, il thread audio, la riconciliazione con Snapcast).
+
+  I due problemi corrispondono a limiti già noti dal progetto: la banda Wi-Fi era indicata fin
+  dall'analisi come il vero collo di bottiglia (ADR 0007), e il video si registra e si mostra così
+  come esce dal telefono, senza elaborazione (ADR 0009). La data esatta dell'evento non è
+  registrata nel repository.
+fonte: ["proprietario (6 dicembre 2026)", "docs/adr/0007-formato-audio-pcm-stereo-buffer-2000.md", "docs/adr/0009-si-registra-sul-pc-sdoppiando-il-flusso.md"]
+evidenza: dichiarato
 ```
