@@ -53,14 +53,24 @@ un tag o da un deploy, non si stima.
 - **`evidenza`** dice come lo sai: `letto` nel codice o nei documenti, `misurato`, `surrogato`
   (misurato su qualcosa che somiglia al vero), `dichiarato` dal proprietario, `stimato`. In una
   `misura` è obbligatoria.
+- **Sezioni dedicate**: se il progetto ha una parte che merita una sezione sua (un sottosistema, un
+  ciclo di sviluppo particolare, una ricerca), dichiarala in `temi` nel frontmatter e segna i suoi
+  blocchi con `tema: <id>`. I blocchi restano nelle loro famiglie (componenti in Architettura,
+  misure in Analisi, diagrammi in Media e design…): il portfolio li raccoglie sotto il titolo del
+  tema. Una sezione dedicata vuole materiale completo: descrizione, diagrammi, decisioni, analisi.
 - Le **decisioni superate restano**: `stato: sostituita` e `sostituita-da` con l'`id` di quella
-  nuova. La storia delle scelte è parte del racconto.
+  nuova. La storia delle scelte è parte del racconto. Ogni decisione ha un `motivo`: se le fonti non
+  dicono perché fu presa, scrivi proprio questo nel `motivo` e aggiungi una `domanda`.
+- Ogni **misura** ha una `data`: se il documento non la dice, quella del commit che ha scritto il
+  numero (`git log -S <numero> -- <file>`). L'`ambiente` (dove è stata misurata) serve per una
+  prestazione, non per un conteggio.
 - **Riassumi e cita**: il dossier deve bastare a sé stesso (il portfolio legge solo `portfolio/`),
   ma un ADR o una specifica si riassumono, con il percorso nella `fonte`, non si copiano.
 - In italiano, preciso e neutro: frasi complete, fatti concreti, niente toni da pubblicità. Il tono
   della pagina lo decide il portfolio.
 - YAML: i testi con l'apostrofo tra virgolette doppie; i testi lunghi con `|` e il testo sotto,
-  rientrato. Dentro i testi va bene il Markdown (corsivo, `codice`, link).
+  rientrato; i numeri senza virgolette (`valore: 120`). Dentro i testi va bene il Markdown
+  (corsivo, `codice`, link).
 
 ## 3. Immagini, diagrammi e dati
 
@@ -69,7 +79,8 @@ un tag o da un deploy, non si stima.
 - **Screenshot**: se puoi aprire il prodotto con un browser (Playwright), scattali tu, a
   `deviceScaleFactor: 2`; scrivi in `origine` l'URL e la data.
 - **Diagrammi**: sempre il sorgente (in `diagrammi/` o nel campo `mermaid`); l'SVG esportato se
-  nell'ambiente c'è un modo di farlo. Mai script dentro un SVG.
+  nell'ambiente c'è un modo di farlo. Mai script né `foreignObject` dentro un SVG: da Mermaid si
+  esporta con `htmlLabels: false`, altrimenti le etichette diventano HTML e il portfolio lo rifiuta.
 - **Grafici**: i dati, non le immagini. Un CSV in `dati/` con l'intestazione e il punto per i
   decimali, e un blocco `serie` che dice quali colonne disegnare. Il portfolio disegna il grafico
   con i suoi colori. Le tabelle sono blocchi `confronto`.
@@ -77,7 +88,9 @@ un tag o da un deploy, non si stima.
 - **Diritti**: solo immagini del proprietario o con una licenza che ne permette l'uso; scrivila in
   `diritti`.
 - **Le regole del repository valgono anche qui**: se le immagini vanno in Git LFS, committale così
-  (il portfolio scarica il contenuto, e rifiuta un puntatore LFS rimasto senza file).
+  (il portfolio scarica il contenuto, e rifiuta un puntatore LFS rimasto senza file). Se
+  nell'ambiente il push LFS non passa, usa un formato che il `.gitattributes` non manda in LFS
+  (spesso WebP o AVIF), senza cambiare il `.gitattributes`.
 
 ## 4. Riservatezza
 
@@ -100,10 +113,12 @@ Il portfolio rifiuta il dossier se uno di questi punti non torna:
 - nessun segnaposto tra parentesi quadre rimasto;
 - famiglie nell'ordine del modello, ogni blocco nella sua famiglia, niente testo fuori dai blocchi
   (i commenti `<!-- -->` vanno bene);
-- campi solo tra quelli del modello per quel tipo, con i valori ammessi;
+- campi solo tra quelli del modello per quel tipo, con i valori ammessi, e tutti quelli
+  obbligatori (nel modello, quelli senza `# facoltativo`): per esempio `motivo` nelle decisioni,
+  `data` ed `evidenza` nelle misure;
 - ogni file citato esiste in `portfolio/`, con il percorso relativo a `portfolio/`
   (`media/copertina.png`), e ogni file in `portfolio/` è citato da un blocco;
-- `id` unici, `sostituita-da` che punta a una decisione che c'è.
+- `id` unici, `sostituita-da` che punta a una decisione che c'è, ogni `tema` dichiarato in `temi`.
 
 Se nell'ambiente c'è anche il repository del portfolio, lo stesso controllo si lancia da lì:
 `pnpm dossier <percorso di questo repository>`.

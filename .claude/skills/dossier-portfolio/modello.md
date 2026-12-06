@@ -6,6 +6,8 @@
 # Come si usa questo modello:
 # - è il catalogo completo: tieni solo i campi e i blocchi per cui hai materiale vero, ripeti i
 #   blocchi che servono più volte (una `decisione` per ogni scelta, una `misura` per ogni numero);
+# - i campi segnati `# facoltativo` si possono togliere; gli altri sono obbligatori, e senza uno di
+#   loro il controllo rifiuta il blocco (anche dentro una lista: `stack` vuole nome e fonte);
 # - i testi tra parentesi quadre sono segnaposto: l'import rifiuta un dossier che ne ha ancora;
 # - testi con l'apostrofo tra virgolette doppie, testi lunghi con `|` e il testo sotto, rientrato;
 # - ogni dato ha una fonte; quello che non sai diventa una `domanda`, mai un dato inventato.
@@ -14,52 +16,59 @@ formato: 1
 slug: "[slug]"
 nome: "[Nome pubblico del progetto]"
 # Altri nomi: di lavoro, nel codice, vecchi.
-alias: ["[nome di lavoro]"]
+alias: ["[nome di lavoro]"]  # facoltativo
 # Dove si usa o si vede il progetto; togli la riga se non è online.
-url: "[https://…]"
-repository: "[owner/repo]"
+url: "[https://…]"  # facoltativo
+repository: "[owner/repo]"  # facoltativo
 # aperto | chiuso
-codice: "[aperto | chiuso]"
-licenza: "[MIT, tutti i diritti riservati…]"
+codice: "[aperto | chiuso]"  # facoltativo
+licenza: "[MIT, tutti i diritti riservati…]"  # facoltativo
 # online | in arrivo | archiviato
 stato: "[online | in arrivo | archiviato]"
 # SoftwareApplication (un'app o un servizio da usare) | CreativeWork (un'opera da leggere, guardare o giocare al tavolo)
 tipo: "[SoftwareApplication | CreativeWork]"
 # Categoria schema.org, se c'è: WebApplication, GameApplication, MultimediaApplication…
-categoria: "[WebApplication]"
-piattaforme: ["[web, Android, iOS, Windows, Linux, macOS…]"]
+categoria: "[WebApplication]"  # facoltativo
+piattaforme: ["[web, Android, iOS, Windows, Linux, macOS…]"]  # facoltativo
 # Lingue dell'interfaccia o dell'opera, come codici: it, en, pt-BR.
-lingue: ["[it]"]
+lingue: ["[it]"]  # facoltativo
 # Date AAAA-MM-GG: primo commit, prima pubblicazione, ultimo aggiornamento importante.
-inizio: "[AAAA-MM-GG]"
-pubblicato: "[AAAA-MM-GG]"
-aggiornato: "[AAAA-MM-GG]"
+inizio: "[AAAA-MM-GG]"  # facoltativo
+pubblicato: "[AAAA-MM-GG]"  # facoltativo
+aggiornato: "[AAAA-MM-GG]"  # facoltativo
 # Il ruolo del proprietario: tutto da solo, solo il backend, direzione del progetto…
-ruolo: "[Ruolo del proprietario nel progetto]"
+ruolo: "[Ruolo del proprietario nel progetto]"  # facoltativo
 # Solo se il progetto è stato fatto per qualcuno. citabile: true solo se si sa che si può nominare.
-committente:
+committente:  # facoltativo
   descrizione: "[Chi è, senza nome: una casa degli orrori, uno studio di architettura…]"
-  nome: "[Nome del committente]"
+  nome: "[Nome del committente]"  # facoltativo
   citabile: false
 # Da 1 a quante servono; il portfolio ne mostra al più sei, le prime.
 stack:
   - nome: "[Nome ufficiale della tecnologia]"
-    ruolo: "[A cosa serve nel progetto]"
-    versione: "[versione]"
+    ruolo: "[A cosa serve nel progetto]"  # facoltativo
+    versione: "[versione]"  # facoltativo
     fonte: "[package.json, wrangler.jsonc…]"
 # Chi altro ha lavorato al progetto.
-crediti:
+crediti:  # facoltativo
   - nome: "[Nome]"
     ruolo: "[Ruolo]"
-    url: "[https://…]"
+    url: "[https://…]"  # facoltativo
 # tipo: sito | demo | codice | documentazione | store | articolo | video | altro
-link:
+link:  # facoltativo
   - titolo: "[Titolo del link]"
     url: "[https://…]"
     tipo: "[sito]"
 # Da dove vengono i dati qui sopra che non si leggono nel repository.
-fonti:
+fonti:  # facoltativo
   pubblicato: "[Primo deploy di produzione: workflow, tag o commit]"
+# Sezioni dedicate, se il progetto ha una parte che merita una sezione sua (un sottosistema, una
+# ricerca, un ciclo di sviluppo particolare): i blocchi con `tema: <id>` restano nelle loro
+# famiglie e il portfolio li raccoglie sotto il titolo. Togli la voce se non serve.
+temi:  # facoltativo
+  - id: "[id-del-tema]"
+    titolo: "[Titolo della sezione dedicata]"
+    testo: "[Cosa raccoglie, in una frase.]"  # facoltativo
 ---
 
 <!--
@@ -74,7 +83,9 @@ Campi che valgono per ogni blocco:
 - evidenza: come lo sai: letto (nel codice o nei documenti), misurato, surrogato (misurato su
   qualcosa che somiglia al vero), dichiarato (dal proprietario), stimato. Facoltativa;
 - riservato: true se serve a capire il progetto ma non va pubblicato. Facoltativo;
-- id: un nome stabile (minuscole e trattini) per citare il blocco da un altro. Facoltativo.
+- id: un nome stabile (minuscole e trattini) per citare il blocco da un altro. Facoltativo;
+- tema: l'id di uno dei `temi` del frontmatter, se il blocco appartiene a quella sezione
+  dedicata. Facoltativo.
 -->
 
 ## Contesto {#contesto}
@@ -98,14 +109,14 @@ fonte: "[README.md]"
 ```motivazione
 testo: "[Perché proprio questo progetto, perché adesso.]"
 fonte: "[proprietario]"
-evidenza: dichiarato
+evidenza: dichiarato  # facoltativo
 ```
 
 <!-- pubblico: per chi è; chi: i gruppi, se sono più d'uno. -->
 
 ```pubblico
 testo: "[Per chi è e in quale situazione lo usa.]"
-chi: ["[gruppo]"]
+chi: ["[gruppo]"]  # facoltativo
 fonte: "[README.md]"
 ```
 
@@ -113,7 +124,7 @@ fonte: "[README.md]"
 
 ```obiettivi
 obiettivi: ["[Obiettivo]"]
-non-obiettivi: ["[Cosa il progetto sceglie di non fare]"]
+non-obiettivi: ["[Cosa il progetto sceglie di non fare]"]  # facoltativo
 fonte: "[docs/specifica.md]"
 ```
 
@@ -122,7 +133,7 @@ fonte: "[docs/specifica.md]"
 ```requisito
 testo: "[Il requisito com'era scritto.]"
 esito: "[rispettato | cambiato | abbandonato | aperto]"
-motivo: "[Perché è cambiato o è stato abbandonato.]"
+motivo: "[Perché è cambiato o è stato abbandonato.]"  # facoltativo
 fonte: "[docs/specifica.md §2]"
 ```
 
@@ -130,7 +141,7 @@ fonte: "[docs/specifica.md §2]"
 
 ```vincolo
 testo: "[Il vincolo e quanto ha pesato sulle scelte.]"
-natura: "[tecnico]"
+natura: "[tecnico]"  # facoltativo
 fonte: "[docs/adr/0001.md]"
 ```
 
@@ -138,7 +149,7 @@ fonte: "[docs/adr/0001.md]"
 
 ```alternativa
 nome: "[Nome del prodotto o dell'approccio]"
-url: "[https://…]"
+url: "[https://…]"  # facoltativo
 testo: "[Cosa fa.]"
 limite: "[Perché non bastava.]"
 fonte: "[README.md]"
@@ -158,8 +169,8 @@ fonte: "[README.md]"
 ```componente
 nome: "[Nome del componente]"
 responsabilita: "[Cosa fa e cosa non fa.]"
-tecnologie: ["[tecnologia]"]
-percorso: "[src/engine/]"
+tecnologie: ["[tecnologia]"]  # facoltativo
+percorso: "[src/engine/]"  # facoltativo
 fonte: "[ARCHITECTURE.md]"
 ```
 
@@ -168,7 +179,7 @@ fonte: "[ARCHITECTURE.md]"
 ```flusso
 nome: "[Nome del flusso]"
 passi: ["[Primo passo]", "[Secondo passo]"]
-testo: "[Cosa succede quando qualcosa va storto.]"
+testo: "[Cosa succede quando qualcosa va storto.]"  # facoltativo
 fonte: "[src/…]"
 ```
 
@@ -177,7 +188,7 @@ fonte: "[src/…]"
 ```modello-dati
 nome: "[Nome del modello]"
 testo: "[Le entità principali e come si legano.]"
-schema: "[estratto dello schema]"
+schema: "[estratto dello schema]"  # facoltativo
 fonte: "[prisma/schema.prisma]"
 ```
 
@@ -185,16 +196,16 @@ fonte: "[prisma/schema.prisma]"
 
 ```infrastruttura
 testo: "[Hosting, deploy, ambienti.]"
-servizi: ["[servizio]"]
+servizi: ["[servizio]"]  # facoltativo
 fonte: "[.github/workflows/deploy.yml]"
 ```
 
-<!-- dispositivo: hardware che fa parte del progetto. -->
+<!-- dispositivo: hardware che fa parte del progetto. quantita: un numero, o un intervallo a parole. -->
 
 ```dispositivo
 nome: "[Telefono Android, PC, sensore…]"
 ruolo: "[Cosa fa nel sistema.]"
-quantita: "[numero]"
+quantita: "[numero]"  # facoltativo
 fonte: "[docs/…]"
 ```
 
@@ -203,7 +214,7 @@ fonte: "[docs/…]"
 ```integrazione
 nome: "[Nome del servizio]"
 uso: "[A cosa serve e cosa succede se non risponde.]"
-url: "[https://…]"
+url: "[https://…]"  # facoltativo
 fonte: "[src/lib/…]"
 ```
 
@@ -221,8 +232,8 @@ fonte: "[src/lib/security.ts]"
 ```algoritmo
 nome: "[Nome dell'algoritmo]"
 testo: "[Cosa calcola e come, in parole.]"
-pseudocodice: "[pseudocodice]"
-complessita: "[O(n log n)]"
+pseudocodice: "[pseudocodice]"  # facoltativo
+complessita: "[O(n log n)]"  # facoltativo
 fonte: "[src/…]"
 ```
 
@@ -243,15 +254,15 @@ testo: "[Cosa significa ogni simbolo e dove si usa.]"
 fonte: "[src/…]"
 ```
 
-<!-- codice: un frammento che merita di essere letto, al massimo 60 righe. -->
+<!-- codice: un frammento che merita di essere letto, al massimo 60 righe. file: facoltativo se la fonte è già il file. -->
 
 ```codice
 titolo: "[Cosa mostra il frammento]"
 linguaggio: "[typescript]"
-file: "[src/…]"
+file: "[src/…]"  # facoltativo
 codice: "[il codice]"
 testo: "[Perché è interessante.]"
-permalink: "[https://github.com/…/blob/<commit>/src/…#L10-L30]"
+permalink: "[https://github.com/…/blob/<commit>/src/…#L10-L30]"  # facoltativo
 fonte: "[src/…]"
 ```
 
@@ -259,11 +270,11 @@ fonte: "[src/…]"
 
 ```modello-ia
 modello: "[Nome del modello]"
-fornitore: "[Fornitore]"
+fornitore: "[Fornitore]"  # facoltativo
 compito: "[Cosa fa nel prodotto.]"
-testo: "[Come è usato: input, output, controlli.]"
-prompt: "[Riassunto del prompt o percorso del file]"
-costo:
+testo: "[Come è usato: input, output, controlli.]"  # facoltativo
+prompt: "[Riassunto del prompt o percorso del file]"  # facoltativo
+costo:  # facoltativo
   valore: "[numero]"
   valuta: "[EUR | USD]"
   per: "[chiamata, sessione, mese…]"
@@ -278,16 +289,16 @@ stato: sostituita e sostituita-da: l'id della decisione nuova. stato: attiva | s
 -->
 
 ```decisione
-id: "[nome-della-decisione]"
+id: "[nome-della-decisione]"  # facoltativo
 titolo: "[La decisione in poche parole]"
-contesto: "[La situazione che chiedeva una scelta.]"
+contesto: "[La situazione che chiedeva una scelta.]"  # facoltativo
 scelta: "[Cosa si è scelto.]"
-alternative: ["[Alternativa scartata]"]
+alternative: ["[Alternativa scartata]"]  # facoltativo
 motivo: "[Perché questa e non le altre.]"
-conseguenze: "[Cosa ha reso facile e cosa difficile.]"
-data: "[AAAA-MM-GG]"
-stato: "[attiva | sostituita | ritirata]"
-sostituita-da: "[id-della-decisione-nuova]"
+conseguenze: "[Cosa ha reso facile e cosa difficile.]"  # facoltativo
+data: "[AAAA-MM-GG]"  # facoltativo
+stato: "[attiva | sostituita | ritirata]"  # facoltativo
+sostituita-da: "[id-della-decisione-nuova]"  # facoltativo
 fonte: "[docs/adr/0003.md]"
 ```
 
@@ -299,17 +310,19 @@ fonte: "[docs/adr/0003.md]"
 nome: "[Nome del dataset]"
 testo: "[Cosa contiene e a cosa serve.]"
 origine: "[Da dove vengono i dati]"
-licenza: "[Licenza]"
-dimensione: "[10.000 righe, 2 GB…]"
-raccolta: "[Come sono stati raccolti o generati.]"
+licenza: "[Licenza]"  # facoltativo
+dimensione: "[10.000 righe, 2 GB…]"  # facoltativo
+raccolta: "[Come sono stati raccolti o generati.]"  # facoltativo
 fonte: "[data/README.md]"
 ```
 
 ## Analisi {#analisi}
 
 <!--
-misura: un numero misurato davvero. evidenza (obbligatoria): misurato | surrogato | stimato.
-riproduci: il comando che rifà la misura, se c'è.
+misura: un numero misurato davvero. evidenza: misurato | surrogato | stimato. data: quando è
+stata fatta; se il documento non lo dice, la data del commit che ha scritto il numero. ambiente:
+dove (per una prestazione serve, per un conteggio no). riproduci: il comando che la rifà, se c'è.
+I numeri si scrivono senza virgolette (120, 1.5).
 -->
 
 ```misura
@@ -318,10 +331,10 @@ valore: "[numero]"
 unita: "[ms]"
 evidenza: "[misurato | surrogato | stimato]"
 metodo: "[Come è stata fatta la misura.]"
-ambiente: "[Dove: macchina, rete, versione.]"
+ambiente: "[Dove: macchina, rete, versione.]"  # facoltativo
 data: "[AAAA-MM-GG]"
-campione: "[200 richieste, 5 partite…]"
-riproduci: "[npm run bench]"
+campione: "[200 richieste, 5 partite…]"  # facoltativo
+riproduci: "[npm run bench]"  # facoltativo
 fonte: "[docs/bench/…]"
 ```
 
@@ -332,9 +345,9 @@ titolo: "[Cosa si confronta]"
 colonne: ["[Colonna]", "[Colonna]"]
 righe:
   - ["[valore]", "[valore]"]
-metodo: "[Come sono stati ottenuti i valori.]"
-data: "[AAAA-MM-GG]"
-nota: "[Come leggere la tabella.]"
+metodo: "[Come sono stati ottenuti i valori.]"  # facoltativo
+data: "[AAAA-MM-GG]"  # facoltativo
+nota: "[Come leggere la tabella.]"  # facoltativo
 fonte: "[Balance/results/…]"
 ```
 
@@ -350,11 +363,11 @@ grafico: "[linee | barre | punti | area]"
 x:
   colonna: "[colonna]"
   etichetta: "[Etichetta dell'asse]"
-  unita: "[unità]"
+  unita: "[unità]"  # facoltativo
 y:
   - colonna: "[colonna]"
     etichetta: "[Etichetta della serie]"
-    unita: "[unità]"
+    unita: "[unità]"  # facoltativo
 metodo: "[Come sono stati raccolti i dati.]"
 data: "[AAAA-MM-GG]"
 fonte: "[script o file da cui vengono]"
@@ -365,9 +378,9 @@ fonte: "[script o file da cui vengono]"
 ```qualita
 aspetto: "[test]"
 testo: "[Cosa è controllato e come.]"
-strumento: "[Vitest, Playwright, Lighthouse…]"
-valore: "[312 test, copertura 84%…]"
-data: "[AAAA-MM-GG]"
+strumento: "[Vitest, Playwright, Lighthouse…]"  # facoltativo
+valore: "[312 test, copertura 84%…]"  # facoltativo
+data: "[AAAA-MM-GG]"  # facoltativo
 fonte: "[.github/workflows/ci.yml]"
 ```
 
@@ -375,7 +388,7 @@ fonte: "[.github/workflows/ci.yml]"
 
 ```prova-utenti
 titolo: "[Nome della prova]"
-partecipanti: "[numero]"
+partecipanti: "[numero]"  # facoltativo
 metodo: "[Come si è svolta.]"
 risultati: "[Cosa è emerso e cosa è cambiato dopo.]"
 data: "[AAAA-MM-GG]"
@@ -397,11 +410,11 @@ fonte: "[fattura, dashboard…]"
 
 ```esperimento
 titolo: "[Nome dell'esperimento]"
-ipotesi: "[Cosa ci si aspettava.]"
+ipotesi: "[Cosa ci si aspettava.]"  # facoltativo
 testo: "[Cosa è stato provato.]"
 esito: "[riuscito | fallito | parziale]"
 risultato: "[Cosa è successo e cosa ne è venuto.]"
-data: "[AAAA-MM-GG]"
+data: "[AAAA-MM-GG]"  # facoltativo
 fonte: "[docs/…]"
 ```
 
@@ -412,7 +425,7 @@ fonte: "[docs/…]"
 ```tappa
 data: "[AAAA-MM-GG]"
 titolo: "[Prima versione online, primo playtest…]"
-testo: "[Cosa è successo.]"
+testo: "[Cosa è successo.]"  # facoltativo
 fonte: "[git log, tag v1.0.0]"
 ```
 
@@ -420,7 +433,7 @@ fonte: "[git log, tag v1.0.0]"
 
 ```tempo
 testo: "[Quanto tempo e con quale ritmo.]"
-quantita:
+quantita:  # facoltativo
   valore: "[numero]"
   unita: "[settimane]"
 fonte: "[git log]"
@@ -434,12 +447,12 @@ con il link pubblico o il file esportato in conversazioni/.
 ```sviluppo-ia
 strumenti: ["[Claude Code]"]
 testo: "[Cosa ha fatto l'IA e cosa il proprietario.]"
-quota: "[Quanta parte del codice, se si sa.]"
-conversazioni:
+quota: "[Quanta parte del codice, se si sa.]"  # facoltativo
+conversazioni:  # facoltativo
   - titolo: "[A cosa è servita]"
-    url: "[https://…]"
-    file: "[conversazioni/avvio.md]"
-    messaggi: "[numero]"
+    url: "[https://…]"  # facoltativo
+    file: "[conversazioni/avvio.md]"  # facoltativo
+    messaggi: "[numero]"  # facoltativo
 fonte: "[CLAUDE.md, storia dei commit]"
 ```
 
@@ -470,7 +483,7 @@ fonte: "[docs/…]"
 
 ```sviluppo-futuro
 testo: "[Lo sviluppo.]"
-stato: "[idea | pianificato | in-corso]"
+stato: "[idea | pianificato | in-corso]"  # facoltativo
 fonte: "[ROADMAP.md]"
 ```
 
@@ -486,7 +499,7 @@ origine: come è stata fatta; diritti: di chi è e con che licenza.
 file: "[media/copertina.png]"
 ruolo: "[copertina]"
 alt: "[Cosa si vede, per chi non la vede.]"
-didascalia: "[Didascalia]"
+didascalia: "[Didascalia]"  # facoltativo
 origine: "[Screenshot di https://… del AAAA-MM-GG]"
 diritti: "[Del proprietario]"
 ```
@@ -496,24 +509,25 @@ diritti: "[Del proprietario]"
 ```video
 titolo: "[Titolo del video]"
 url: "[https://…]"
-durata: "[1:30]"
-didascalia: "[Didascalia]"
+durata: "[1:30]"  # facoltativo
+didascalia: "[Didascalia]"  # facoltativo
 origine: "[Come è stato fatto]"
 diritti: "[Del proprietario]"
 ```
 
 <!--
 diagramma: sempre con il sorgente (Mermaid, D2, Graphviz o PlantUML in diagrammi/, oppure
-Mermaid scritto in `mermaid`), e con l'SVG esportato se puoi. Niente script nell'SVG.
+Mermaid scritto in `mermaid`), e con l'SVG esportato se puoi. Niente script e niente
+foreignObject nell'SVG: da Mermaid si esporta con htmlLabels: false.
 -->
 
 ```diagramma
 titolo: "[Titolo del diagramma]"
 alt: "[Cosa mostra, in una frase.]"
-didascalia: "[Didascalia]"
-sorgente: "[diagrammi/architettura.mmd]"
-mermaid: "[flowchart LR …]"
-svg: "[diagrammi/architettura.svg]"
+didascalia: "[Didascalia]"  # facoltativo
+sorgente: "[diagrammi/architettura.mmd]"  # facoltativo
+mermaid: "[flowchart LR …]"  # facoltativo
+svg: "[diagrammi/architettura.svg]"  # facoltativo
 fonte: "[ARCHITECTURE.md]"
 ```
 
@@ -521,10 +535,10 @@ fonte: "[ARCHITECTURE.md]"
 
 ```identita-visiva
 testo: "[Lo stile e da dove viene.]"
-colori: ["[#rrggbb]"]
-font:
+colori: ["[#rrggbb]"]  # facoltativo
+font:  # facoltativo
   - nome: "[Nome del carattere]"
-    licenza: "[SIL OFL]"
+    licenza: "[SIL OFL]"  # facoltativo
 fonte: "[Branding/…]"
 ```
 
@@ -535,11 +549,11 @@ fonte: "[Branding/…]"
 ```riferimento
 titolo: "[Titolo]"
 natura: "[ispirazione]"
-url: "[https://…]"
-autori: "[Autori]"
-anno: "[anno]"
-licenza: "[Licenza, per librerie e asset]"
-nota: "[Cosa c'entra con il progetto.]"
+url: "[https://…]"  # facoltativo
+autori: "[Autori]"  # facoltativo
+anno: "[anno]"  # facoltativo
+licenza: "[Licenza, per librerie e asset]"  # facoltativo
+nota: "[Cosa c'entra con il progetto.]"  # facoltativo
 ```
 
 ## Riservato {#riservato}
@@ -548,14 +562,14 @@ nota: "[Cosa c'entra con il progetto.]"
 
 ```non-pubblicare
 testo: "[Cosa non va detto: un nome, un numero, un dettaglio.]"
-motivo: "[Perché.]"
+motivo: "[Perché.]"  # facoltativo
 ```
 
 <!-- domanda: quello che non sai e che solo il proprietario può dire. -->
 
 ```domanda
 testo: "[La domanda.]"
-contesto: "[Perché serve saperlo.]"
+contesto: "[Perché serve saperlo.]"  # facoltativo
 ```
 
 ## Approfondimenti {#approfondimenti}
@@ -566,4 +580,5 @@ contesto: "[Perché serve saperlo.]"
 titolo: "[Titolo]"
 testo: "[Il contenuto.]"
 fonte: "[docs/…]"
+tema: "[id-del-tema]"  # facoltativo
 ```
