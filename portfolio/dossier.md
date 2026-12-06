@@ -6,12 +6,13 @@ alias: ["regia", "it.regia.app"]
 repository: "cristoni/regia"
 codice: "aperto"
 licenza: "MIT"
-stato: "online"
+stato: "archiviato"
 tipo: "SoftwareApplication"
 categoria: "MultimediaApplication"
 piattaforme: ["Windows", "Linux"]
 lingue: ["it"]
 inizio: "2026-09-08"
+pubblicato: "2026-10-31"
 aggiornato: "2026-10-31"
 ruolo: "Raccolta dei requisiti e direzione tecnica; il codice è scritto interamente da agenti IA"
 committente:
@@ -53,6 +54,8 @@ stack:
     ruolo: "Esecuzione dei test (node:test) e del motore in sviluppo senza compilare"
     versione: "4.23.13"
     fonte: "package.json"
+fonti:
+  pubblicato: "Proprietario: l'evento di Halloween in cui Regia è stata usata si è svolto il 31 ottobre 2026"
 link:
   - titolo: "Repository su GitHub"
     url: "https://github.com/cristoni/regia"
@@ -1397,6 +1400,15 @@ data: "2026-09-18"
 fonte: "docs/fatti-verificati.md, sezioni «Su una Ubuntu vera» e «I Suoni che non trovano ffmpeg»"
 ```
 
+```prova-utenti
+titolo: "L'evento di Halloween"
+metodo: "Uso reale durante l'evento, con 6 telefoni in 5 Zone."
+risultati: "Secondo il proprietario, i problemi della serata sono stati tutti sul video: la qualità del segnale non uniforme fra le zone della location e la qualità del video al buio. L'audio non è citato fra i problemi."
+data: "2026-10-31"
+fonte: "proprietario (6 dicembre 2026)"
+evidenza: dichiarato
+```
+
 ```esperimento
 titolo: "Altoparlanti finti con snapclient.exe su Windows"
 ipotesi: "Il client ufficiale per Windows può fare da Altoparlante finto sullo stesso PC (ADR 0008)."
@@ -1506,6 +1518,14 @@ data: "2026-09-26"
 titolo: "Versione 0.2.4"
 testo: "Rotazione dichiarata dall'Operatore (ADR 0013 e 0014), Lampi e torcia fissa sulla griglia."
 fonte: "git log (928c4a0, 39807f7, 7a665ed); package.json"
+```
+
+```tappa
+data: "2026-10-31"
+titolo: "Regia all'evento di Halloween"
+testo: "Regia è stata usata all'evento per cui è nata, con 6 telefoni in 5 Zone. È la prima e unica pubblicazione: da qui il progetto è archiviato."
+fonte: "proprietario (6 dicembre 2026)"
+evidenza: dichiarato
 ```
 
 ```tappa
@@ -1763,11 +1783,6 @@ testo: "Il nome della rete Wi-Fi di casa, il nome utente di sistema e gli indiri
 motivo: "Dati della rete e della macchina del committente, non necessari al racconto."
 ```
 
-```domanda
-testo: "In che giorno si è svolto l'evento di Halloween con Regia? E per la pagina Regia è «online» (in uso) o «archiviata» (evento concluso, sviluppo fermo)?"
-contesto: "La data serve per la tappa dell'evento, per la prova sul campo e per `pubblicato`, che oggi mancano. Lo stato è stato messo a «online» perché Regia è stata usata, ma il repository non dice se lo sviluppo continua."
-```
-
 ```non-pubblicare
 testo: "Il nome del committente e dell'evento."
 motivo: "Il proprietario ha detto che il committente non è citabile."
@@ -1879,8 +1894,8 @@ testo: |
 
   I due problemi corrispondono a limiti già noti dal progetto: la banda Wi-Fi era indicata fin
   dall'analisi come il vero collo di bottiglia (ADR 0007), e il video si registra e si mostra così
-  come esce dal telefono, senza elaborazione (ADR 0009). La data esatta dell'evento non è
-  registrata nel repository.
+  come esce dal telefono, senza elaborazione (ADR 0009). L'evento si è svolto il 31 ottobre 2026,
+  lo stesso giorno dell'ultimo commit di codice.
 fonte: ["proprietario (6 dicembre 2026)", "docs/adr/0007-formato-audio-pcm-stereo-buffer-2000.md", "docs/adr/0009-si-registra-sul-pc-sdoppiando-il-flusso.md"]
 evidenza: dichiarato
 ```
