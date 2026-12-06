@@ -1,0 +1,23 @@
+flowchart LR
+  subgraph PC["PC di regia (Windows o Linux)"]
+    UI["Interfaccia<br/>(finestra Electron o browser)"]
+    subgraph Motore["Motore headless (Node.js)"]
+      MP["Thread principale<br/>progetto, comandi, HTTP/WS,<br/>RPC Snapcast, video, ffmpeg"]
+      TA["Thread audio (worker_thread)<br/>13 mixer, 13 scrittori TCP"]
+    end
+    FF["ffmpeg in bundle<br/>-c:v copy"]
+    subgraph Sede["Sede: distro WSL su Windows, il PC stesso su Linux"]
+      SS["snapserver 0.35"]
+    end
+  end
+  TAB["Tablet (Fase 3)"]
+  ALT["Telefoni Altoparlante<br/>Snapdroid + cassa"]
+  CAM["Telefoni Telecamera<br/>android-ip-camera"]
+  UI -- "WebSocket /regia: istantanea ogni 100 ms, comandi, video" --> MP
+  TAB -. "stesso protocollo" .-> MP
+  MP -- "comandi, nessun campione" --> TA
+  TA -- "PCM continuo, porte 4953+n" --> SS
+  MP -- "JSON-RPC 1705" --> SS
+  SS -- "Wi-Fi: 1704/1705" --> ALT
+  CAM -- "/video/h264: una connessione" --> MP
+  MP -- "stdin, MPEG-TS con PTS di Regia" --> FF

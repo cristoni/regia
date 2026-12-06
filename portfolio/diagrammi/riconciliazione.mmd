@@ -1,0 +1,6 @@
+flowchart LR
+  P["progetto.json<br/>(la verità)"] --> R["riconcilia(voluto, osservato)<br/>funzione pura"]
+  G["Server.GetStatus<br/>(l'osservato)"] --> R
+  R -- "piano di azioni RPC" --> A["Group.SetClients,<br/>Group.SetStream,<br/>Client.SetVolume…"]
+  A --> G
+  R -- "piano vuoto" --> F["fermo fino al prossimo<br/>OnConnect / OnUpdate / timer"]

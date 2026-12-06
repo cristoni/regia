@@ -1,0 +1,8 @@
+flowchart LR
+  T["Telecamera<br/>/video/h264 (Annex-B)"] -- "una sola connessione" --> S["Spezzatore Annex-B<br/>nel motore"]
+  S --> W1["Interfaccia 1<br/>WebCodecs VideoDecoder"]
+  S --> W2["Interfaccia 2 (tablet)<br/>WebCodecs VideoDecoder"]
+  S --> M["MuxTs: PTS dall'orologio,<br/>trattiene fino al primo IDR,<br/>taglia a ogni cambio di geometria"]
+  A["/audio della Telecamera"] --> P["PompaAudio<br/>socket TCP su loopback"]
+  M --> F["ffmpeg -c:v copy<br/>AAC 96 kbit/s, segmenti MP4"]
+  P --> F

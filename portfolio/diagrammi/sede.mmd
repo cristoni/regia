@@ -1,0 +1,12 @@
+flowchart TB
+  subgraph W["Windows: SedeWsl"]
+    MW["Motore"] -- "wsl.exe -- bash" --> DW["distro WSL2 (NAT)"]
+    MW -- "flussi all'IP della distro, mai 127.0.0.1" --> SW["snapserver"]
+    PW["Ponte in spazio utente<br/>0.0.0.0:1704/1705/1780"] --> SW
+    TW["Telefoni"] --> PW
+  end
+  subgraph L["Linux: SedeLocale"]
+    ML["Motore"] -- "bash, setsid" --> SL["snapserver nativo<br/>datadir in XDG_RUNTIME_DIR"]
+    ML -- "flussi a 127.0.0.1" --> SL
+    TL["Telefoni"] -- "direttamente, nessun ponte" --> SL
+  end
