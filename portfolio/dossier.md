@@ -5,7 +5,7 @@ nome: "Regia"
 alias: ["regia", "it.regia.app"]
 repository: "cristoni/regia"
 codice: "aperto"
-licenza: "Nessuna licenza dichiarata nel repository"
+licenza: "MIT"
 stato: "in arrivo"
 tipo: "SoftwareApplication"
 categoria: "MultimediaApplication"
@@ -1753,22 +1753,12 @@ motivo: "Dati della rete e della macchina del committente, non necessari al racc
 
 ```non-pubblicare
 testo: "Il nome del committente e dell'evento."
-motivo: "Non si sa se sia citabile."
-```
-
-```domanda
-testo: "Il committente si può nominare? Se sì, con quale nome, e si può dire che il PC della casa è una Ubuntu e che le prove si sono fatte nella casa?"
-contesto: "Nel frontmatter citabile è false; il dossier lo descrive solo come organizzazione di un evento di Halloween."
+motivo: "Il proprietario ha detto che il committente non è citabile."
 ```
 
 ```domanda
 testo: "Regia è stata usata all'evento di Halloween 2026? Com'è andata la serata (quante Zone, quanti telefoni, problemi)?"
 contesto: "Lo stato è «in arrivo» perché il repository non registra l'evento; il commit del 31 ottobre parla di «chi usa Regia». Se è stata usata, lo stato e una tappa vanno aggiornati, e una prova-utenti diventa possibile."
-```
-
-```domanda
-testo: "Quale licenza ha il codice? Il repository è pubblico su GitHub ma non ha un file LICENSE."
-contesto: "Il frontmatter dice «nessuna licenza dichiarata»; senza licenza vale tutti i diritti riservati."
 ```
 
 ```domanda
